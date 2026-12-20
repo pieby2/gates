@@ -1,0 +1,152 @@
+1
+00:00:00,000 --> 00:00:10,166
+A release is ready. The tests are green. Then someone changes a requirement.
+The test ticket still says done. Does yesterday's approval
+
+2
+00:00:10,166 --> 00:00:14,534
+still count? Trace Gate answers that question inside Jira.
+
+3
+00:00:14,534 --> 00:00:24,425
+Here is our fictional infusion pump change. A requirement sets a limit, a
+story implements it, and a verification task checks it. This demonstration
+
+4
+00:00:24,425 --> 00:00:29,103
+uses a live Forge development installation and simulated test results.
+
+5
+00:00:29,103 --> 00:00:39,563
+Trace Gate checks the requirement link, the risk assessment, explicit
+verification results, and quality approval. Each contributes twenty five
+
+6
+00:00:39,563 --> 00:00:44,719
+points. Here, all four pass. The team still owns the release decision.
+
+7
+00:00:44,719 --> 00:00:54,032
+Select the requirement and simulate a revision. The preview follows the
+dependency through the change to its test and approval. Our current score
+
+8
+00:00:54,032 --> 00:00:57,693
+stays at one hundred. The projected score falls to fifty.
+
+9
+00:00:57,693 --> 00:01:07,710
+We can ask the same question in Rovo. Its Trace Gate action reads the
+release and runs the same calculation. Rovo predicts a no go decision. No
+
+10
+00:01:07,710 --> 00:01:10,723
+evidence has been changed by this forecast.
+
+11
+00:01:10,723 --> 00:01:20,114
+Now we actually edit the Jira requirement. Instead of referring to a
+configured limit, revision B explicitly rejects values above five. We leave
+
+12
+00:01:20,114 --> 00:01:23,701
+the completed test and the implementation ticket alone.
+
+13
+00:01:23,701 --> 00:01:34,190
+Refresh the issue. The score falls to fifty percent, exactly as predicted.
+The previous approval stays in the history, but it no longer counts towards
+
+14
+00:01:34,190 --> 00:01:35,449
+release readiness.
+
+15
+00:01:35,449 --> 00:01:44,924
+The verification panel shows both revision identifiers. Trace Gate compares
+the current summary and description with the version saved at test time. A
+
+16
+00:01:44,924 --> 00:01:48,146
+completed task alone cannot prove the new behavior.
+
+17
+00:01:48,146 --> 00:01:57,154
+A fresh audit in Rovo confirms the block. It names the affected change and
+the verification task to run again. The team can go straight to the
+
+18
+00:01:57,154 --> 00:01:59,057
+evidence that needs attention.
+
+19
+00:01:59,057 --> 00:02:08,375
+We record a simulated pass after checking five and six. That restores
+verification and takes readiness to seventy five percent. A fresh quality
+
+20
+00:02:08,375 --> 00:02:11,959
+review is still required before the last gate can pass.
+
+21
+00:02:11,959 --> 00:02:22,141
+After a separate simulated sign off, we ask Rovo to check again. It reports
+one hundred percent and go. All the demo records were entered through one
+
+22
+00:02:22,141 --> 00:02:23,030
+test account.
+
+23
+00:02:23,030 --> 00:02:32,362
+What if the requirement lives in Confluence? We link a test page and approve
+version one. Then we add a warning requirement to the page. Jira
+
+24
+00:02:32,362 --> 00:02:35,472
+detects version two and calls for another test.
+
+25
+00:02:35,472 --> 00:02:45,099
+The timeline shows the sequence of results and invalidations. After we
+verify the warning and renew approval, the release is ready again. The team
+
+26
+00:02:45,099 --> 00:02:46,879
+can trace how it got there.
+
+27
+00:02:46,879 --> 00:02:56,130
+Switch to the built in sample for ten changes. One shared requirement
+affects three of them. Two test results and two approvals need renewal. The
+
+28
+00:02:56,130 --> 00:03:00,276
+release average falls from eighty three to seventy three percent.
+
+29
+00:03:00,276 --> 00:03:09,668
+Expand the view to see all seven unaffected changes alongside the three
+affected ones. Each path shows the change, its tests and its approval
+
+30
+00:03:09,668 --> 00:03:13,265
+state. This sample runs without creating Jira tickets.
+
+31
+00:03:13,265 --> 00:03:22,832
+Across five automated trials on the loaded Jira matrix, the median time to
+display the preview was four hundred and sixty milliseconds. That measures
+
+32
+00:03:22,832 --> 00:03:26,684
+interface response on this demo, not time saved by a person.
+
+33
+00:03:26,684 --> 00:03:36,241
+Back in our live release, both requirements now point to current evidence.
+Trace Gate gives teams a way to preview a change, find stale approvals, and
+
+34
+00:03:36,241 --> 00:03:39,809
+see exactly what needs to happen before they sign again.

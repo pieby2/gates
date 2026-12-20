@@ -1,0 +1,27 @@
+{
+  "name": "tracegate-forge-app",
+  "version": "1.0.0",
+  "description": "TraceGate — Audit-Ready Change Control for Regulated Teams on Atlassian Forge",
+  "main": "src/index.ts",
+  "license": "MIT",
+  "scripts": {
+    "benchmark": "node node_modules/typescript/bin/tsc -p tsconfig.test.json && node scripts/benchmark.cjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node node_modules/typescript/bin/tsc -p tsconfig.test.json && node --test .tmp-test/tests/*.test.js",
+    "lint": "forge lint",
+    "build": "npm run typecheck"
+  },
+  "dependencies": {
+    "@forge/api": "^6.0.0",
+    "@forge/bridge": "^5.0.0",
+    "@forge/kvs": "^1.0.0",
+    "@forge/react": "^11.0.0",
+    "@forge/resolver": "^1.6.0",
+    "react": "^18.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.0",
+    "@types/react": "^18.3.0",
+    "typescript": "^5.6.0"
+  }
+}

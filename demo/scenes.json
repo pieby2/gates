@@ -1,0 +1,177 @@
+[
+  [
+    "Does yesterday’s approval still count?",
+    "TraceGate",
+    "A release is ready. The tests are green. Then someone changes a requirement. The test ticket still says done. Does yesterday's approval still count? Trace Gate answers that question inside Jira."
+  ],
+  [
+    "Follow the release evidence",
+    "ready",
+    "Here is our fictional infusion pump change. A requirement sets a limit, a story implements it, and a verification task checks it. This demonstration uses a live Forge development installation and simulated test results.",
+    [
+      338,
+      89,
+      875,
+      210
+    ]
+  ],
+  [
+    "Four checks determine readiness",
+    "paths",
+    "Trace Gate checks the requirement link, the risk assessment, explicit verification results, and quality approval. Each contributes twenty five points. Here, all four pass. The team still owns the release decision.",
+    [
+      350,
+      385,
+      1240,
+      640
+    ]
+  ],
+  [
+    "Preview an edit before saving",
+    "simulation",
+    "Select the requirement and simulate a revision. The preview follows the dependency through the change to its test and approval. Our current score stays at one hundred. The projected score falls to fifty.",
+    [
+      350,
+      276,
+      1220,
+      589
+    ]
+  ],
+  [
+    "Ask Rovo what would break",
+    "forecast",
+    "We can ask the same question in Rovo. Its Trace Gate action reads the release and runs the same calculation. Rovo predicts a no go decision. No evidence has been changed by this forecast.",
+    [
+      502,
+      207,
+      884,
+      553
+    ]
+  ],
+  [
+    "Change the acceptance limit",
+    "edit",
+    "Now we actually edit the Jira requirement. Instead of referring to a configured limit, revision B explicitly rejects values above five. We leave the completed test and the implementation ticket alone.",
+    [
+      337,
+      72,
+      889,
+      238
+    ]
+  ],
+  [
+    "The forecast becomes real",
+    "stale",
+    "Refresh the issue. The score falls to fifty percent, exactly as predicted. The previous approval stays in the history, but it no longer counts towards release readiness.",
+    [
+      345,
+      339,
+      887,
+      517
+    ]
+  ],
+  [
+    "See which revision changed",
+    "revisions",
+    "The verification panel shows both revision identifiers. Trace Gate compares the current summary and description with the version saved at test time. A completed task alone cannot prove the new behavior.",
+    [
+      349,
+      382,
+      886,
+      545
+    ]
+  ],
+  [
+    "Get the next action in Rovo",
+    "verdict",
+    "A fresh audit in Rovo confirms the block. It names the affected change and the verification task to run again. The team can go straight to the evidence that needs attention.",
+    [
+      494,
+      326,
+      885,
+      486
+    ]
+  ],
+  [
+    "Retest first. Then review.",
+    "pending",
+    "We record a simulated pass after checking five and six. That restores verification and takes readiness to seventy five percent. A fresh quality review is still required before the last gate can pass.",
+    [
+      353,
+      115,
+      884,
+      205
+    ]
+  ],
+  [
+    "Check the release again",
+    "finalrovo",
+    "After a separate simulated sign off, we ask Rovo to check again. It reports one hundred percent and go. All the demo records were entered through one test account.",
+    [
+      499,
+      482,
+      884,
+      596
+    ]
+  ],
+  [
+    "Catch changes outside Jira",
+    "pagechange",
+    "What if the requirement lives in Confluence? We link a test page and approve version one. Then we add a warning requirement to the page. Jira detects version two and calls for another test.",
+    [
+      351,
+      237,
+      885,
+      379
+    ]
+  ],
+  [
+    "Keep a record of each decision",
+    "pagechange2",
+    "The timeline shows the sequence of results and invalidations. After we verify the warning and renew approval, the release is ready again. The team can trace how it got there.",
+    [
+      348,
+      328,
+      719,
+      575
+    ]
+  ],
+  [
+    "Explore a larger release",
+    "sampleall",
+    "Switch to the built in sample for ten changes. One shared requirement affects three of them. Two test results and two approvals need renewal. The release average falls from eighty three to seventy three percent.",
+    [
+      353,
+      274,
+      1231,
+      612
+    ]
+  ],
+  [
+    "Focus on the affected work",
+    "samplepaths",
+    "Expand the view to see all seven unaffected changes alongside the three affected ones. Each path shows the change, its tests and its approval state. This sample runs without creating Jira tickets.",
+    [
+      352,
+      216,
+      906,
+      525
+    ]
+  ],
+  [
+    "How fast is the preview?",
+    "benchmark",
+    "Across five automated trials on the loaded Jira matrix, the median time to display the preview was four hundred and sixty milliseconds. That measures interface response on this demo, not time saved by a person."
+  ],
+  [
+    "One place to check the evidence",
+    "gostable",
+    "Back in our live release, both requirements now point to current evidence. Trace Gate gives teams a way to preview a change, find stale approvals, and see exactly what needs to happen before they sign again.",
+    [
+      351,
+      72,
+      1233,
+      402
+    ]
+  ]
+]
