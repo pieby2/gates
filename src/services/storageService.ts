@@ -1,3 +1,4 @@
+import {boundedResult} from './wording';
 import { kvs } from '@forge/kvs';
 import {
   ProjectComplianceConfig,
@@ -42,6 +43,7 @@ export async function saveProjectConfig(
   const normalized: ProjectComplianceConfig = {
     projectKey: config.projectKey.trim().toUpperCase(),
     framework: config.framework,
+    qaRoleId: config.qaRoleId ?? "", protectedTypeIds: config.protectedTypeIds ?? [],
     confluenceSpaceKey: config.confluenceSpaceKey.trim().toUpperCase(),
     verificationIssueType: config.verificationIssueType.trim() || 'Task',
     verificationLabel: config.verificationLabel.trim() || 'verification-test',
@@ -109,6 +111,7 @@ export async function saveLatestSnapshot(
 }
 
 export async function recordResult(parent: string, test: string, result: TestResult) {
+  result = boundedResult(result);
   const key = 'result:' + parent + ':' + test;
   await kvs.set(key + ':' + result.id, result);
   await kvs.set(key, result);

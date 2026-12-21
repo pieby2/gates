@@ -1,0 +1,308 @@
+[
+  [
+    "Would you ship it?",
+    "pdboard",
+    "The test says done. | Quality assurance signed off. | So, would you ship it?",
+    [
+      776,
+      278,
+      1192,
+      398
+    ],
+    [
+      990,
+      278,
+      1190,
+      398
+    ]
+  ],
+  [
+    "Jira blocks the transition",
+    "pdblocked",
+    "I tried. | Jira stopped me. | And the reason is buried in a status change you can't see on that board.",
+    [
+      0,
+      536,
+      617,
+      716
+    ],
+    [
+      49,
+      567,
+      448,
+      670
+    ]
+  ],
+  [
+    "What changed after approval?",
+    "pdfinalgraph",
+    "This is ProofDrift, built on Atlassian Forge. | Let's rewind. In this fictional infusion pump update, a requirement leads to a change, a passing test, and a signature.",
+    [
+      380,
+      581,
+      1188,
+      713
+    ],
+    [
+      795,
+      582,
+      1182,
+      708
+    ]
+  ],
+  [
+    "Four checks, all green",
+    "pdready",
+    "Here's the original decision. | We have a requirement, a risk assessment, a verified result, and approval. | All four checks pass.",
+    [
+      355,
+      176,
+      1203,
+      550
+    ],
+    [
+      371,
+      380,
+      1199,
+      537
+    ]
+  ],
+  [
+    "A second trip through Done",
+    "pdboard",
+    "Then someone reopens the test, works on it, and moves it back to done. | Same card. Same column. | Would you still trust the old result? | Here's the sequence. The original pass came first. Then the test reopened. Moving it back to done never recorded a new result.",
+    [
+      775,
+      277,
+      1198,
+      400
+    ],
+    [
+      991,
+      278,
+      1197,
+      397
+    ]
+  ],
+  [
+    "The timestamp matters",
+    "pdpass",
+    "Look at this line. | ProofDrift checked the Jira history and found the reopening after the pass. | That result can no longer support the original decision. | And if Jira history is unavailable? The decision waits until we can verify it. Nobody has to throw away good evidence just because a request timed out.",
+    [
+      358,
+      103,
+      879,
+      228
+    ],
+    [
+      364,
+      183,
+      856,
+      226
+    ]
+  ],
+  [
+    "A rule on the Done transition",
+    "pdrule",
+    "In our company-managed project, an administrator protected Stories with this rule. | Verification tasks can still move freely, so the team can actually fix the problem.",
+    [
+      494,
+      207,
+      1029,
+      331
+    ],
+    [
+      512,
+      218,
+      1002,
+      299
+    ]
+  ],
+  [
+    "Even a board drag is checked",
+    "pdboardblocked",
+    "Even dragging the change to done failed. | Look at the message. | Jira put the card back and told me exactly what to do. Retest, then get fresh approval.",
+    [
+      0,
+      418,
+      729,
+      706
+    ],
+    [
+      49,
+      573,
+      446,
+      668
+    ]
+  ],
+  [
+    "Rovo finds the reason",
+    "pdrovoblock",
+    "What if I'm the release lead, catching up later? | I asked Rovo which test reopened. | It found the exact time, and confirmed we're down to fifty percent.",
+    [
+      491,
+      299,
+      883,
+      418
+    ],
+    [
+      501,
+      309,
+      874,
+      402
+    ]
+  ],
+  [
+    "One check left",
+    "pd75",
+    "We repeat the boundary check and record a new pass. | We're at seventy-five percent. | See that last column? The original signature doesn't come back.",
+    [
+      369,
+      382,
+      1204,
+      532
+    ],
+    [
+      842,
+      389,
+      1196,
+      524
+    ]
+  ],
+  [
+    "The second refusal",
+    "pdqablock",
+    "I tried closing it again. | This time, the message changed. | Only fresh approval is missing.",
+    [
+      47,
+      566,
+      449,
+      675
+    ],
+    [
+      93,
+      585,
+      433,
+      666
+    ]
+  ],
+  [
+    "Ready for Done",
+    "pd100",
+    "With fresh approval, Jira accepts the move. | For an account separation test, one person owns the change and another signs. | Here, I simulated the review with one account.",
+    [
+      355,
+      179,
+      1205,
+      539
+    ],
+    [
+      372,
+      382,
+      1201,
+      533
+    ]
+  ],
+  [
+    "One digit changes the test",
+    "pdlivediff2",
+    "Now look at the requirement itself. | In Confluence, I changed just one digit. | Reject six became reject seven. That's a different boundary.",
+    [
+      380,
+      526,
+      1182,
+      717
+    ],
+    [
+      391,
+      626,
+      1160,
+      716
+    ]
+  ],
+  [
+    "Restoring the page isn't a retest",
+    "pdlivediff2",
+    "ProofDrift compares the tested version with the current wording. | Putting six back didn't erase the change we'd detected. | I had to repeat the test and get approval again.",
+    [
+      381,
+      524,
+      1183,
+      716
+    ],
+    [
+      382,
+      527,
+      799,
+      717
+    ]
+  ],
+  [
+    "Which changes would it affect?",
+    "pdseq5",
+    "Here's a separate ten-change sample. | Before editing a shared requirement, I can preview the impact. | Three changes are affected. Seven are untouched.",
+    [
+      369,
+      273,
+      1200,
+      712
+    ],
+    [
+      385,
+      462,
+      1185,
+      565
+    ]
+  ],
+  [
+    "Where should QA start?",
+    "pdheatdetail",
+    "The risk map groups changes by severity and probability. | Select the top-right square to narrow the review to those two critical changes.",
+    [
+      447,
+      371,
+      1120,
+      673
+    ],
+    [
+      790,
+      374,
+      1115,
+      550
+    ]
+  ],
+  [
+    "Back to the real Jira project",
+    "pdrovofinal",
+    "Back in our demo project, I asked Rovo for one last check. | A hundred percent. | Now the team can explain why.",
+    [
+      491,
+      298,
+      882,
+      394
+    ],
+    [
+      503,
+      309,
+      871,
+      374
+    ]
+  ],
+  [
+    "Would you ship it now?",
+    "pdfinalgraph",
+    "A green card can look exactly the same before and after a test reopens. | With ProofDrift, you know which evidence still counts.",
+    [
+      380,
+      582,
+      1187,
+      711
+    ],
+    [
+      380,
+      582,
+      1187,
+      711
+    ]
+  ]
+]

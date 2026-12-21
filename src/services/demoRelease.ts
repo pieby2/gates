@@ -40,7 +40,8 @@ export function demoRelease(): ReleaseTraceabilityMatrix {
     } : null;
     if (i===0 && qaSignOff) {
       evidence.get(test.key)!.reopenedAt=at(15);
-      qaSignOff.invalidatedAt=at(16);
+      evidence.get(test.key)!.completedAt=at(17);
+      qaSignOff.invalidatedAt=at(18);
     }
     return evaluateIssueFromData({...base,qaSignOff});
   });

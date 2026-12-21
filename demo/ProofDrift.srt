@@ -1,0 +1,229 @@
+1
+00:00:00,000 --> 00:00:01,839
+The test says done.
+
+2
+00:00:01,839 --> 00:00:03,836
+Quality assurance signed off.
+
+3
+00:00:03,836 --> 00:00:05,786
+So, would you ship it?
+
+4
+00:00:05,786 --> 00:00:07,262
+I tried.
+
+5
+00:00:07,262 --> 00:00:08,918
+Jira stopped me.
+
+6
+00:00:08,918 --> 00:00:13,599
+And the reason is buried in a status change you can't see on that
+board.
+
+7
+00:00:13,599 --> 00:00:16,866
+This is ProofDrift, built on Atlassian Forge.
+
+8
+00:00:16,866 --> 00:00:25,365
+Let's rewind. In this fictional infusion pump update, a requirement
+leads to a change, a passing test, and a signature.
+
+9
+00:00:25,365 --> 00:00:27,567
+Here's the original decision.
+
+10
+00:00:27,567 --> 00:00:32,166
+We have a requirement, a risk assessment, a verified result, and
+approval.
+
+11
+00:00:32,166 --> 00:00:34,223
+All four checks pass.
+
+12
+00:00:34,223 --> 00:00:38,706
+Then someone reopens the test, works on it, and moves it back to
+done.
+
+13
+00:00:38,706 --> 00:00:41,109
+Same card. Same column.
+
+14
+00:00:41,109 --> 00:00:43,212
+Would you still trust the old result?
+
+15
+00:00:43,212 --> 00:00:46,593
+Here's the sequence. The original pass came first.
+
+16
+00:00:46,593 --> 00:00:51,733
+Then the test reopened. Moving it back to done never recorded a new
+result.
+
+17
+00:00:51,733 --> 00:00:53,465
+Look at this line.
+
+18
+00:00:53,465 --> 00:00:58,021
+ProofDrift checked the Jira history and found the reopening after the
+pass.
+
+19
+00:00:58,021 --> 00:01:01,405
+That result can no longer support the original decision.
+
+20
+00:01:01,405 --> 00:01:06,952
+And if Jira history is unavailable? The decision waits until we can
+verify it.
+
+21
+00:01:06,952 --> 00:01:12,144
+Nobody has to throw away good evidence just because a request timed
+out.
+
+22
+00:01:12,144 --> 00:01:17,353
+In our company-managed project, an administrator protected Stories
+with this rule.
+
+23
+00:01:17,353 --> 00:01:23,100
+Verification tasks can still move freely, so the team can actually
+fix the problem.
+
+24
+00:01:23,100 --> 00:01:25,642
+Even dragging the change to done failed.
+
+25
+00:01:25,642 --> 00:01:27,298
+Look at the message.
+
+26
+00:01:27,298 --> 00:01:33,344
+Jira put the card back and told me exactly what to do. Retest, then
+get fresh approval.
+
+27
+00:01:33,344 --> 00:01:36,398
+What if I'm the release lead, catching up later?
+
+28
+00:01:36,398 --> 00:01:38,779
+I asked Rovo which test reopened.
+
+29
+00:01:38,779 --> 00:01:43,225
+It found the exact time, and confirmed we're down to fifty percent.
+
+30
+00:01:43,225 --> 00:01:46,428
+We repeat the boundary check and record a new pass.
+
+31
+00:01:46,428 --> 00:01:48,339
+We're at seventy-five percent.
+
+32
+00:01:48,339 --> 00:01:52,636
+See that last column? The original signature doesn't come back.
+
+33
+00:01:52,636 --> 00:01:54,688
+I tried closing it again.
+
+34
+00:01:54,688 --> 00:01:56,813
+This time, the message changed.
+
+35
+00:01:56,813 --> 00:01:59,211
+Only fresh approval is missing.
+
+36
+00:01:59,211 --> 00:02:02,158
+With fresh approval, Jira accepts the move.
+
+37
+00:02:02,158 --> 00:02:07,141
+For an account separation test, one person owns the change and
+another signs.
+
+38
+00:02:07,141 --> 00:02:10,371
+Here, I simulated the review with one account.
+
+39
+00:02:10,371 --> 00:02:12,657
+Now look at the requirement itself.
+
+40
+00:02:12,657 --> 00:02:15,593
+In Confluence, I changed just one digit.
+
+41
+00:02:15,593 --> 00:02:19,932
+Reject six became reject seven. That's a different boundary.
+
+42
+00:02:19,932 --> 00:02:23,925
+ProofDrift compares the tested version with the current wording.
+
+43
+00:02:23,925 --> 00:02:27,415
+Putting six back didn't erase the change we'd detected.
+
+44
+00:02:27,415 --> 00:02:30,709
+I had to repeat the test and get approval again.
+
+45
+00:02:30,709 --> 00:02:33,059
+Here's a separate ten-change sample.
+
+46
+00:02:33,059 --> 00:02:36,805
+Before editing a shared requirement, I can preview the impact.
+
+47
+00:02:36,805 --> 00:02:40,376
+Three changes are affected. Seven are untouched.
+
+48
+00:02:40,376 --> 00:02:44,262
+The risk map groups changes by severity and probability.
+
+49
+00:02:44,262 --> 00:02:49,455
+Select the top-right square to narrow the review to those two
+critical changes.
+
+50
+00:02:49,455 --> 00:02:53,639
+Back in our demo project, I asked Rovo for one last check.
+
+51
+00:02:53,639 --> 00:02:55,231
+A hundred percent.
+
+52
+00:02:55,231 --> 00:02:57,608
+Now the team can explain why.
+
+53
+00:02:57,608 --> 00:03:02,497
+A green card can look exactly the same before and after a test
+reopens.
+
+54
+00:03:02,497 --> 00:03:06,857
+With ProofDrift, you know which evidence still counts.

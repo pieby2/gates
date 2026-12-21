@@ -2,3 +2,5 @@ node_modules/
 .tmp-test/
 dist/
 .env
+
+demo/ProofDrift-install.txt

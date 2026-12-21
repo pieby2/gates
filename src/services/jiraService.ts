@@ -372,7 +372,7 @@ function buildVerificationProtocolAdf(parentIssueKey: string, parentSummary: str
       {
         type: 'heading',
         attrs: { level: 3 },
-        content: [{ type: 'text', text: 'TraceGate Verification Protocol' }],
+        content: [{ type: 'text', text: 'ProofDrift Verification Protocol' }],
       },
       {
         type: 'paragraph',
@@ -612,7 +612,7 @@ export async function postAuditComment(
         content: [
           {
             type: 'text',
-            text: `TraceGate QA Sign-Off Recorded${overrideNote}`,
+            text: `ProofDrift QA Sign-Off Recorded${overrideNote}`,
             marks: [{ type: 'strong' }],
           },
         ],
@@ -721,10 +721,12 @@ export async function lastReopening(
     if (!category) throw new Error('Unknown status');
     return category === 'done';
   },
+  categories = new Map<string,boolean>(),
+  history?: {completedAt?:string},
 ) {
   let start = 0;
   let latest: string | undefined;
-  const categories = new Map<string, boolean>();
+
   for (;;) {
     const page = await load(start);
     if (page.startAt !== start || typeof page.isLast !== 'boolean') throw new Error('Incomplete history');
@@ -736,7 +738,8 @@ export async function lastReopening(
         if ((change.fieldId ?? change.field) !== 'status') continue;
         if (!change.to) throw new Error('Missing destination status');
         if (!categories.has(change.to)) categories.set(change.to, await isDone(change.to));
-        if (!categories.get(change.to)) latest = new Date(time).toISOString();
+        if (!categories.get(change.to)) { latest = new Date(time).toISOString(); if(history)delete history.completedAt; }
+        else if(history && latest)history.completedAt=new Date(time).toISOString();
       }
     }
     if (page.isLast) return latest;

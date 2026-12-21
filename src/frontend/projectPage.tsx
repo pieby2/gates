@@ -215,7 +215,7 @@ const ProjectPageApp: React.FC = () => {
   if (!context || loadingInit) {
     return (
       <Inline space="space.100" alignBlock="center">
-        <Spinner label="Loading TraceGate Release Matrix..." size="medium" />
+        <Spinner label="Loading ProofDrift Release Matrix..." size="medium" />
         <Text>Loading release traceability matrix...</Text>
       </Inline>
     );
@@ -340,7 +340,7 @@ const ProjectPageApp: React.FC = () => {
     <Stack space="space.250">
       <Stack space="space.075">
         <Heading as="h2" size="large">
-          TraceGate Release Traceability Matrix
+          ProofDrift Release Traceability Matrix
         </Heading>
         <Text color="color.text.subtlest">
           Project {projectKey} • Framework:{' '}
@@ -409,7 +409,7 @@ const ProjectPageApp: React.FC = () => {
           {!preview && !config?.confluenceSpaceKey ? (
             <SectionMessage appearance="warning" title="Confluence Space Not Configured">
               <Text>
-                Set your target Confluence Space Key in Project Settings → TraceGate Compliance
+                Set your target Confluence Space Key in Project Settings → ProofDrift Compliance
                 Settings before publishing audit snapshots.
               </Text>
             </SectionMessage>

@@ -3,6 +3,8 @@ export type ComplianceFramework = 'FDA_21_CFR_11' | 'ISO_13485' | 'SOC2' | 'ASPI
 export type RiskLevel = 'Low' | 'Medium' | 'High' | 'Critical';
 
 export interface ProjectComplianceConfig {
+  qaRoleId?: string;
+  protectedTypeIds?: string[];
   projectKey: string;
   framework: ComplianceFramework; // Default: 'ISO_13485'
   confluenceSpaceKey: string; // Target space for Audit Snapshots (e.g., 'QMS')
@@ -24,17 +26,22 @@ export interface RiskAssessment {
 }
 
 export interface TestResult {
+  wording?: Record<string,import("../services/wording").Wording>;
+  snapshotTruncated?: boolean;
   requirements?: Record<string,string>;
   id: string;
   outcome: 'Pass' | 'Fail';
   notes: string;
-  recent?: Array<Pick<TestResult, 'outcome' | 'tester' | 'recordedAt'> & { reopenedAt?: string }>;
+  recent?: Array<Pick<TestResult, 'outcome' | 'tester' | 'recordedAt'> & { reopenedAt?: string; completedAt?:string }>;
   testerId: string;
   tester: string;
   recordedAt: string;
 }
 
 export interface TestEvidence {
+  completedAt?:string;
+  equivalent?: boolean;
+  pendingReview?: boolean;
   result?: TestResult;
   reopenedAt?: string;
   unavailable?: boolean;
@@ -42,6 +49,8 @@ export interface TestEvidence {
 }
 
 export interface QaSignOff {
+  reviewOrigin?:string;
+  requirements?: Record<string,string>;
   invalidatedAt?: string;
   previous?: Array<Pick<QaSignOff, 'signedAt' | 'signedByName' | 'selfSignOffOverride' | 'invalidatedAt'>>;
   id?: string;

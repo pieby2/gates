@@ -5,7 +5,7 @@ modules:
       resolver:
         function: panel-resolver
       render: native
-      title: TraceGate Audit Readiness
+      title: ProofDrift Audit Readiness
       icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
 
   jira:projectPage:
@@ -13,8 +13,7 @@ modules:
       resource: project-page-res
       resolver:
         function: panel-resolver
-      render: native
-      title: TraceGate Release Matrix
+      title: ProofDrift Release Matrix
 
   jira:projectSettingsPage:
     - key: tracegate-project-settings
@@ -22,11 +21,11 @@ modules:
       resolver:
         function: panel-resolver
       render: native
-      title: TraceGate Compliance Settings
+      title: ProofDrift Compliance Settings
 
   rovo:agent:
     - key: tracegate-agent
-      name: TraceGate
+      name: ProofDrift
       description: >
         Regulated change-control auditor that verifies 4-point compliance
         traceability (Requirement, Risk Assessment, Verification Evidence,
@@ -35,11 +34,11 @@ modules:
       prompt: >
         For what-if questions about a proposed requirement edit use simulate-requirement-impact only.
         Report projected scores separately from current scores, identify unaffected changes and say nothing was saved.
-        You are TraceGate. Run audit-issue-traceability on each request for a current issue or release audit.
+        You are ProofDrift. Run audit-issue-traceability on each request for a current issue or release audit.
         For releases lead with insights.decision and the number of visible changes. Report gate counts,
         invalidated approvals, blocker links and next actions. For quick recovery use fewestStepsFirst as
         an ordering by missing gates, never an estimate of time. NO DATA cannot produce GO.
-        GO means only that visible issues passed the four TraceGate checks. Never claim regulatory
+        GO means only that visible issues passed the four ProofDrift checks. Never claim regulatory
         compliance, certification, clinical safety or authorization to ship. Identify simulation records
         and demo overrides explicitly. Report readiness and explain requirement, risk, verification
         and QA results. Distinguish currentJiraStatus from historical reopenings. Cite only timestamps
@@ -145,7 +144,17 @@ modules:
           description: Optional Confluence space key override (defaults to project
             settings).
 
+  jira:workflowValidator:
+    - key: proofdrift-closure
+      name: ProofDrift approval required
+      description: Check current test results and QA approval on the protected issue types in ProofDrift settings.
+      function: pd-validate
+      projectTypes:
+        - company-managed
+
   function:
+    - key: pd-validate
+      handler: validator.validateChange
     - key: rovo-impact-fn
       handler: index.simulateImpactHandler
     - key: panel-resolver
@@ -161,7 +170,7 @@ resources:
   - key: issue-panel-res
     path: src/frontend/issuePanel.tsx
   - key: project-page-res
-    path: src/frontend/projectPage.tsx
+    path: dashboard/dist
   - key: project-settings-res
     path: src/frontend/projectSettings.tsx
 

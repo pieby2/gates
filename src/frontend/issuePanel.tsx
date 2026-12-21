@@ -40,7 +40,7 @@ const IssuePanelApp: React.FC = () => {
         issueKey,
       });
       if (!res.ok || !res.data) {
-        setError(res.error ?? 'Failed to load TraceGate audit readiness.');
+        setError(res.error ?? 'Failed to load ProofDrift audit readiness.');
       } else {
         setPanelData(res.data);
       }
@@ -165,7 +165,7 @@ const IssuePanelApp: React.FC = () => {
   if (error && !panelData) {
     return (
       <Stack space="space.150">
-        <SectionMessage appearance="error" title="TraceGate Error">
+        <SectionMessage appearance="error" title="ProofDrift Error">
           <Text>{error}</Text>
         </SectionMessage>
         <Inline>

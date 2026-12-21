@@ -83,7 +83,7 @@ async function resolveSpaceByKey(spaceKey: string): Promise<{
   const normalized = spaceKey.trim().toUpperCase();
   if (!normalized) {
     throw new Error(
-      'No Confluence Space Key configured. Open TraceGate Compliance Settings in Project Settings to set a target Confluence space key (e.g., QMS).',
+      'No Confluence Space Key configured. Open ProofDrift Compliance Settings in Project Settings to set a target Confluence space key (e.g., QMS).',
     );
   }
 
@@ -197,7 +197,7 @@ export function buildAuditSnapshotStorageHtml(params: {
 
   return `
 <ac:structured-macro ac:name="info">
-  <ac:parameter ac:name="title">TraceGate Compliance Audit Snapshot — ${escapeXml(matrix.projectKey)} / ${escapeXml(matrix.fixVersion)}</ac:parameter>
+  <ac:parameter ac:name="title">ProofDrift Compliance Audit Snapshot — ${escapeXml(matrix.projectKey)} / ${escapeXml(matrix.fixVersion)}</ac:parameter>
   <ac:rich-text-body>
     <p><strong>Compliance Framework:</strong> ${escapeXml(frameworkLabel)}</p>
     <p><strong>Project Key:</strong> ${escapeXml(matrix.projectKey)} | <strong>Fix Version:</strong> ${escapeXml(matrix.fixVersion)}</p>
@@ -225,7 +225,7 @@ export function buildAuditSnapshotStorageHtml(params: {
   </tbody>
 </table>
 
-<p><small>Generated natively inside Atlassian Cloud by TraceGate (zero external servers, zero data egress). SHA-256 evidence seals bind requirement links, risk scores, and verification result IDs and statuses at the time of QA sign-off.</small></p>
+<p><small>Generated natively inside Atlassian Cloud by ProofDrift (zero external servers, zero data egress). SHA-256 evidence seals bind requirement links, risk scores, and verification result IDs and statuses at the time of QA sign-off.</small></p>
 `.trim();
 }
 
@@ -242,7 +242,7 @@ export function buildAuditSnapshotMarkdown(params: {
       : 'RELEASE BLOCKED';
 
   const header = [
-    `# TraceGate Compliance Audit Snapshot — ${matrix.projectKey} / ${matrix.fixVersion}`,
+    `# ProofDrift Compliance Audit Snapshot — ${matrix.projectKey} / ${matrix.fixVersion}`,
     '',
     `- **Compliance Framework:** ${frameworkLabel}`,
     `- **Project Key:** ${matrix.projectKey}`,
@@ -292,7 +292,7 @@ export function buildAuditSnapshotMarkdown(params: {
         })
       : [`| _No Change Requests found in Fix Version ${matrix.fixVersion}._ | | | | | | |`];
 
-  return [...header, ...rows, '', '_Generated natively inside Atlassian Cloud by TraceGate (zero external egress)._'].join('\n');
+  return [...header, ...rows, '', '_Generated natively inside Atlassian Cloud by ProofDrift (zero external egress)._'].join('\n');
 }
 
 function isConfluenceUnavailableError(message: string): boolean {
@@ -329,7 +329,7 @@ export async function publishAuditSnapshotToConfluence(params: {
   const targetSpaceKey = (params.spaceKeyOverride?.trim() || config.confluenceSpaceKey).toUpperCase();
   const generatedAt = new Date().toISOString();
   const compactTimestamp = generatedAt.replace('T', ' ').slice(0, 19) + ' UTC';
-  const title = `TraceGate Audit Snapshot — ${normalizedProject} ${normalizedVersion} (${compactTimestamp})`;
+  const title = `ProofDrift Audit Snapshot — ${normalizedProject} ${normalizedVersion} (${compactTimestamp})`;
   const storageValue = buildAuditSnapshotStorageHtml({
     matrix,
     generatedAt,
@@ -350,7 +350,7 @@ export async function publishAuditSnapshotToConfluence(params: {
       publishedBy: currentUser.displayName,
       fallbackExport: true,
       fallbackReason:
-        'No Confluence Space Key is configured in TraceGate Compliance Settings. Generated a timestamped Audit Snapshot report directly in Jira.',
+        'No Confluence Space Key is configured in ProofDrift Compliance Settings. Generated a timestamped Audit Snapshot report directly in Jira.',
       markdownReport,
       htmlReport: storageValue,
     };

@@ -45,9 +45,10 @@ export function timeline(row: Row) {
   for (const t of row.gates.verification.artifacts) {
     const current = t.evidence?.result;
     if (!current) continue;
-    for (const entry of [{...current, reopenedAt:t.evidence?.reopenedAt}, ...(current.recent ?? [])]) {
+    for (const entry of [{...current, completedAt:t.evidence?.completedAt, reopenedAt:t.evidence?.reopenedAt}, ...(current.recent ?? [])]) {
       events.push({at:entry.recordedAt, label:t.id + ' · ' + entry.outcome + ' · ' + entry.tester,
         kind:entry.outcome === 'Pass' ? 'success' : 'removed'});
+      if(entry.completedAt)events.push({at:entry.completedAt,label:t.id+' returned to Done',kind:'default'});
       if (entry.reopenedAt) events.push({at:entry.reopenedAt,label:t.id + ' reopened · retest required',kind:'removed'});
     }
   }

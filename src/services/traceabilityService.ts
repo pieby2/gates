@@ -1,4 +1,6 @@
-import {contentRevision, difference, pageId, pageRevision, revisions} from './revisions';
+import { capture, compare, Comparison } from './review';
+import type { Wording } from './wording';
+import { contentRevision, difference, pageId, pageRevision, revisions } from './revisions';
 import { randomUUID } from 'node:crypto';
 import { lastReopening } from './jiraService';
 import { latestResult, invalidation, invalidate } from './storageService';
@@ -62,7 +64,7 @@ function buildIssueUrl(siteOrigin: string, key: string): string {
 }
 
 export interface IssueEvaluationInputs {
-  pageVersions?: Map<string,string>;
+  pageVersions?: Map<string, string>;
   trackRevisions?: boolean;
   evidence?: Map<string, TestEvidence>;
   revoked?: string;
@@ -141,7 +143,10 @@ export function evaluateIssueFromData(inputs: IssueEvaluationInputs): IssueTrace
       );
       requirementArtifacts.push({
         id: ref.key,
-        revision: full && inputs.trackRevisions ? contentRevision(full.fields.summary, full.fields.description) : undefined,
+        revision:
+          full && inputs.trackRevisions
+            ? contentRevision(full.fields.summary, full.fields.description)
+            : undefined,
         title: `${ref.key}: ${full?.fields.summary ?? ref.summary ?? issueTypeName}`,
         url: buildIssueUrl(siteOrigin, ref.key),
         status: statusName,
@@ -166,8 +171,7 @@ export function evaluateIssueFromData(inputs: IssueEvaluationInputs): IssueTrace
   let gate2Detail = 'No risk assessment recorded';
 
   if (riskAssessment) {
-    const isHighOrCritical =
-      riskAssessment.level === 'High' || riskAssessment.level === 'Critical';
+    const isHighOrCritical = riskAssessment.level === 'High' || riskAssessment.level === 'Critical';
     const hasValidMitigation = riskAssessment.mitigationSummary.trim().length >= 10;
 
     if (isHighOrCritical && !hasValidMitigation) {
@@ -232,8 +236,18 @@ export function evaluateIssueFromData(inputs: IssueEvaluationInputs): IssueTrace
       test.decision = 'Reopened ' + evidence.reopenedAt + '. Retest and record a new Pass.';
     } else if (result?.outcome === 'Fail') {
       test.decision = 'Failed. Resolve the failure and retest.';
-    } else if (inputs.trackRevisions && result && (evidence?.revisionChange || difference(result.requirements,currentRevisions))) {
-      test.evidence = {...evidence,revisionChange:evidence?.revisionChange || difference(result.requirements,currentRevisions)};
+    } else if (evidence?.pendingReview) {
+      test.decision = 'Requirement wording changed. Request QA review.';
+    } else if (
+      inputs.trackRevisions &&
+      result &&
+      !evidence?.equivalent &&
+      (evidence?.revisionChange || difference(result.requirements, currentRevisions))
+    ) {
+      test.evidence = {
+        ...evidence,
+        revisionChange: evidence?.revisionChange || difference(result.requirements, currentRevisions),
+      };
       test.decision = test.evidence.revisionChange + '. Retest against the current requirement.';
     } else if (test.statusCategory !== 'done') {
       test.decision = 'Complete the test and record a Pass.';
@@ -245,10 +259,16 @@ export function evaluateIssueFromData(inputs: IssueEvaluationInputs): IssueTrace
     }
   }
   const allTestsDone = !unavailable && passedCount > 0 && passedCount === verificationArtifacts.length;
-  const gate3Detail = inputs.incomplete ? 'Verification unavailable. Check linked issues and canonical Confluence page URLs, then retry.'
-    : !verificationArtifacts.length ? 'No linked verification test tickets found'
-    : allTestsDone ? passedCount + ' test(s) passed'
-    : verificationArtifacts.filter(t => t.decision !== 'Passed').map(t => t.id + ' · ' + t.decision).join(' | ');
+  const gate3Detail = inputs.incomplete
+    ? 'Verification unavailable. Check linked issues and canonical Confluence page URLs, then retry.'
+    : !verificationArtifacts.length
+      ? 'No linked verification test tickets found'
+      : allTestsDone
+        ? passedCount + ' test(s) passed'
+        : verificationArtifacts
+            .filter((t) => t.decision !== 'Passed')
+            .map((t) => t.id + ' · ' + t.decision)
+            .join(' | ');
 
   const gate3: GateItem = {
     id: 'verification',
@@ -272,12 +292,35 @@ export function evaluateIssueFromData(inputs: IssueEvaluationInputs): IssueTrace
   let gate4Detail = 'Awaiting independent QA sign-off';
 
   if (qaSignOff) {
-    sealInvalidated = Boolean(inputs.revoked) || (!inputs.incomplete &&
-      (qaSignOff.evidenceFingerprint !== currentFingerprint ||
-       verificationArtifacts.some(t => t.evidence?.reopenedAt || t.evidence?.revisionChange)));
-    const isSelfApproved =
-      Boolean(assigneeAccountId) && qaSignOff.signedByAccountId === assigneeAccountId;
-    const segregationViolation = config.enforceSegregationOfDuties && (isSelfApproved || qaSignOff.selfSignOffOverride);
+    const canCompare =
+      verificationArtifacts.length > 0 &&
+      verificationArtifacts.every(
+        (t) => t.evidence?.result && !t.evidence.revisionChange && !t.evidence.reopenedAt,
+      );
+    const baseline = qaSignOff.requirements ?? verificationArtifacts[0]?.evidence?.result?.requirements;
+    const priorFingerprint =
+      canCompare &&
+      baseline &&
+      verificationArtifacts.some((t) => t.evidence?.equivalent || t.evidence?.pendingReview)
+        ? computeEvidenceFingerprint({
+            issueKey: issue.key,
+            riskAssessment,
+            verificationArtifacts,
+            requirementArtifacts: requirementArtifacts.map((a) => ({
+              ...a,
+              revision: baseline[a.sourceKey ?? a.id],
+            })),
+          })
+        : undefined;
+    sealInvalidated =
+      Boolean(inputs.revoked) ||
+      (!unavailable &&
+        ((qaSignOff.evidenceFingerprint !== currentFingerprint &&
+          qaSignOff.evidenceFingerprint !== priorFingerprint) ||
+          verificationArtifacts.some((t) => t.evidence?.reopenedAt || t.evidence?.revisionChange)));
+    const isSelfApproved = Boolean(assigneeAccountId) && qaSignOff.signedByAccountId === assigneeAccountId;
+    const segregationViolation =
+      config.enforceSegregationOfDuties && (isSelfApproved || qaSignOff.selfSignOffOverride);
 
     if (sealInvalidated) {
       gate4Passed = false;
@@ -288,8 +331,7 @@ export function evaluateIssueFromData(inputs: IssueEvaluationInputs): IssueTrace
       gate4Detail = 'Complete gates 1–3 before approval.';
     } else if (segregationViolation) {
       gate4Passed = false;
-      gate4Detail =
-        'Blocked by Segregation of Duties: assignee cannot self-approve this change.';
+      gate4Detail = 'Blocked by Segregation of Duties: assignee cannot self-approve this change.';
     } else {
       gate4Passed = true;
       const overrideLabel = qaSignOff.selfSignOffOverride ? ' (Solo Demo Override)' : '';
@@ -307,9 +349,7 @@ export function evaluateIssueFromData(inputs: IssueEvaluationInputs): IssueTrace
     artifacts: [],
   };
 
-  const passedGatesCount = [gate1Passed, gate2Passed, allTestsDone, gate4Passed].filter(
-    Boolean,
-  ).length;
+  const passedGatesCount = [gate1Passed, gate2Passed, allTestsDone, gate4Passed].filter(Boolean).length;
   const readinessScore = passedGatesCount * 25;
   const isAuditReady = readinessScore === 100 && !sealInvalidated;
 
@@ -343,6 +383,9 @@ export async function evaluateIssueTraceability(
   issueKey: string,
   options?: {
     readOnly?: boolean;
+    capture?: Record<string, Wording>;
+    comparisons?: Comparison[];
+    statuses?: Map<string, boolean>;
     preloadedIssue?: JiraIssueRaw;
     browserBase?: string;
     preloadedConfig?: ProjectComplianceConfig;
@@ -365,9 +408,7 @@ export async function evaluateIssueTraceability(
   const projectKey = issue.fields.project?.key ?? normalizedKey.split('-')[0] ?? '';
 
   const [config, riskAssessment, qaSignOff] = await Promise.all([
-    options?.preloadedConfig
-      ? Promise.resolve(options.preloadedConfig)
-      : getProjectConfig(projectKey),
+    options?.preloadedConfig ? Promise.resolve(options.preloadedConfig) : getProjectConfig(projectKey),
     getRiskAssessment(normalizedKey),
     getQaSignOff(normalizedKey),
   ]);
@@ -386,52 +427,96 @@ export async function evaluateIssueTraceability(
     options?.browserBase ?? browserOrigin(issue.self),
   ]);
 
-  let incomplete = linkedKeys.some(key => !detailsMap.has(key));
-  const pageVersions = new Map<string,string>();
+  let incomplete = linkedKeys.some((key) => !detailsMap.has(key));
+  const pageVersions = new Map<string, string>();
   for (const link of remoteLinks.filter(isConfluenceRemoteLink)) {
     const url = link.object?.url;
     if (!url) continue;
     const id = pageId(url);
     const revision = id && extractSiteOrigin(url) === browserBase ? await pageRevision(id) : undefined;
-    if (revision) pageVersions.set(url,revision);
+    if (revision) pageVersions.set(url, revision);
     else incomplete = true;
   }
-  const base = { issue, remoteLinks, detailsMap, config, riskAssessment, qaSignOff, incomplete, pageVersions, trackRevisions: true };
+  const base = {
+    issue,
+    remoteLinks,
+    detailsMap,
+    config,
+    riskAssessment,
+    qaSignOff,
+    incomplete,
+    pageVersions,
+    trackRevisions: true,
+  };
   const testsReport = evaluateIssueFromData(base);
+  const current = revisions(testsReport.gates.requirement.artifacts);
+  if (options?.capture && !incomplete) Object.assign(options.capture, capture(current, detailsMap));
+  const statuses = options?.statuses ?? new Map<string, boolean>();
   const tests = testsReport.gates.verification.artifacts;
   const evidence = new Map<string, TestEvidence>();
   for (const test of tests) {
     if (incomplete) continue;
     const result = await latestResult(normalizedKey, test.id);
     if (!result) continue;
-    const item: TestEvidence = { result };
+    const { wording: privateSnapshot, ...safe } = result;
+    const item: TestEvidence = { result: safe };
     evidence.set(test.id, item);
     if (result.outcome !== 'Pass') continue;
     const revisionKey = 'revision:' + result.id;
     item.revisionChange = await invalidation(revisionKey);
-    const changed = difference(result.requirements, revisions(testsReport.gates.requirement.artifacts));
-    if (!item.revisionChange && changed) {
-      item.revisionChange = changed;
-      if (!options?.readOnly) await invalidate(revisionKey, changed);
+    const changed = difference(result.requirements, current);
+    if (changed) {
+      const changes = await compare(
+        normalizedKey,
+        test.id,
+        result,
+        qaSignOff?.reviewOrigin ?? qaSignOff?.id ?? '',
+        current,
+        detailsMap,
+        Boolean(options?.comparisons),
+      );
+      options?.comparisons?.push(...changes);
+      if (changes.some((c) => c.state === 'unavailable')) item.unavailable = true;
+      else if (!item.revisionChange) {
+        if (
+          !changes.length ||
+          changes.some((c) => c.state === 'material' || c.state === 'truncated' || c.state === 'legacy')
+        ) {
+          item.revisionChange = changed;
+          if (!options?.readOnly) await invalidate(revisionKey, changed);
+        } else if (changes.some((c) => c.state === 'review')) item.pendingReview = true;
+        else item.equivalent = true;
+      }
     }
     item.reopenedAt = await invalidation(result.id);
-    if (!item.reopenedAt && !incomplete) {
+    if (!incomplete) {
       try {
-        item.reopenedAt = test.statusCategory === 'done'
-          ? await lastReopening(test.id, result.recordedAt)
-          : new Date().toISOString();
+        const observed = await lastReopening(
+          test.id,
+          result.recordedAt,
+          undefined,
+          undefined,
+          statuses,
+          item,
+        );
+        if (!options?.readOnly && observed && !item.reopenedAt) await invalidate(result.id, observed);
+        item.reopenedAt = observed ?? item.reopenedAt;
+        if (!item.reopenedAt && test.statusCategory !== 'done') item.unavailable = true;
       } catch {
         item.unavailable = true;
       }
-      if (!options?.readOnly && item.reopenedAt) await invalidate(result.id, item.reopenedAt);
     }
   }
   const revoked = qaSignOff?.id ? await invalidation(qaSignOff.id) : undefined;
-  const report = evaluateIssueFromData({ ...base, evidence, revoked: revoked ? 'Evidence changed. Fresh approval required.' : undefined });
+  const report = evaluateIssueFromData({
+    ...base,
+    evidence,
+    revoked: revoked ? 'Evidence changed. Fresh approval required.' : undefined,
+  });
   if (report.sealInvalidated && qaSignOff?.id) {
     const at = revoked ?? report.evaluatedAt;
     if (!options?.readOnly && !revoked) await invalidate(qaSignOff.id, at);
-    if (Number.isFinite(Date.parse(at))) report.qaSignOff = {...qaSignOff, invalidatedAt: at};
+    if (Number.isFinite(Date.parse(at))) report.qaSignOff = { ...qaSignOff, invalidatedAt: at };
   }
   // Keep the original evidence URLs stable for previously signed records.
   report.issueUrl = buildIssueUrl(browserBase, issue.key);
@@ -456,15 +541,12 @@ export async function evaluateReleaseMatrix(
     getLatestSnapshot(normalizedProject, normalizedVersion),
   ]);
 
-  const issues = await searchReleaseIssues(
-    normalizedProject,
-    normalizedVersion,
-    config.verificationLabel,
-  );
+  const issues = await searchReleaseIssues(normalizedProject, normalizedVersion, config.verificationLabel);
 
-  const browserBase = issues.length ? await browserOrigin(issues[0].self) : "";
+  const browserBase = issues.length ? await browserOrigin(issues[0].self) : '';
   // Evaluate in chunks of 5 to respect Forge rate limits
   const rows: IssueTraceabilityReport[] = [];
+  const statuses = new Map<string, boolean>();
   for (let i = 0; i < issues.length; i += 5) {
     const chunk = issues.slice(i, i + 5);
     const evaluatedChunk = await Promise.all(
@@ -472,6 +554,7 @@ export async function evaluateReleaseMatrix(
         evaluateIssueTraceability(issue.key, {
           browserBase,
           readOnly,
+          statuses,
           preloadedIssue: issue,
           preloadedConfig: config,
         }),
@@ -484,9 +567,7 @@ export async function evaluateReleaseMatrix(
   const readyCount = rows.filter((r) => r.isAuditReady).length;
   const blockedCount = totalIssues - readyCount;
   const averageScore =
-    totalIssues > 0
-      ? Math.round(rows.reduce((sum, r) => sum + r.readinessScore, 0) / totalIssues)
-      : 0;
+    totalIssues > 0 ? Math.round(rows.reduce((sum, r) => sum + r.readinessScore, 0) / totalIssues) : 0;
 
   return {
     projectKey: normalizedProject,
@@ -519,9 +600,7 @@ export async function saveRiskForIssue(params: {
   const mitigationSummary = params.mitigationSummary.trim();
 
   if ((level === 'High' || level === 'Critical') && mitigationSummary.length < 10) {
-    throw new Error(
-      `Mitigation summary must be at least 10 characters for ${level} risk (${score}/25).`,
-    );
+    throw new Error(`Mitigation summary must be at least 10 characters for ${level} risk (${score}/25).`);
   }
 
   const currentUser = await getCurrentUser();
@@ -572,11 +651,10 @@ export async function recordQaSignOffForIssue(params: {
   const projectKey = normalizedKey.split('-')[0] ?? '';
   const config = await getProjectConfig(projectKey);
 
-  const isAssignee =
-    Boolean(report.assigneeAccountId) && report.assigneeAccountId === signerAccountId;
+  const isAssignee = Boolean(report.assigneeAccountId) && report.assigneeAccountId === signerAccountId;
   if (config.enforceSegregationOfDuties && isAssignee) {
     throw new Error(
-      'Segregation of Duties: the issue assignee cannot self-approve QA sign-off. Assign an independent QA reviewer or disable Segregation of Duties in TraceGate Compliance Settings for solo demos.',
+      'Segregation of Duties: the issue assignee cannot self-approve QA sign-off. Assign an independent QA reviewer or disable Segregation of Duties in ProofDrift Compliance Settings for solo demos.',
     );
   }
 
@@ -592,11 +670,21 @@ export async function recordQaSignOffForIssue(params: {
   }
   const prior = report.qaSignOff;
   const signOff: QaSignOff = {
-    previous: prior ? [{
-      signedAt: prior.signedAt, signedByName: prior.signedByName,
-      selfSignOffOverride: prior.selfSignOffOverride,
-      ...(prior.invalidatedAt ? {invalidatedAt:prior.invalidatedAt} : {}),
-    }, ...(prior.previous ?? [])].slice(0,4) : [],
+    ...(report.gates.verification.artifacts.some((t) => t.evidence?.equivalent)
+      ? { reviewOrigin: prior?.reviewOrigin ?? prior?.id ?? '' }
+      : {}),
+    requirements: revisions(report.gates.requirement.artifacts),
+    previous: prior
+      ? [
+          {
+            signedAt: prior.signedAt,
+            signedByName: prior.signedByName,
+            selfSignOffOverride: prior.selfSignOffOverride,
+            ...(prior.invalidatedAt ? { invalidatedAt: prior.invalidatedAt } : {}),
+          },
+          ...(prior.previous ?? []),
+        ].slice(0, 4)
+      : [],
     id: randomUUID(),
     issueKey: normalizedKey,
     signedByAccountId: signerAccountId,

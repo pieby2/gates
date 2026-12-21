@@ -13,11 +13,7 @@ import ForgeReconciler, {
   Textfield,
   useProductContext,
 } from '@forge/react';
-import {
-  ComplianceFramework,
-  ProjectComplianceConfig,
-  ResolverResponse,
-} from '../types';
+import { ComplianceFramework, ProjectComplianceConfig, ResolverResponse } from '../types';
 
 interface SelectOption {
   label: string;
@@ -33,8 +29,7 @@ const FRAMEWORK_OPTIONS: SelectOption[] = [
 
 const ProjectSettingsApp: React.FC = () => {
   const context = useProductContext();
-  const projectKey = (context?.extension as { project?: { key?: string } } | undefined)?.project
-    ?.key;
+  const projectKey = (context?.extension as { project?: { key?: string } } | undefined)?.project?.key;
 
   const [framework, setFramework] = useState<ComplianceFramework>('ISO_13485');
   const [confluenceSpaceKey, setConfluenceSpaceKey] = useState<string>('');
@@ -42,6 +37,8 @@ const ProjectSettingsApp: React.FC = () => {
   const [verificationLabel, setVerificationLabel] = useState<string>('verification-test');
   const [enforceSegregationOfDuties, setEnforceSegregationOfDuties] = useState<boolean>(true);
 
+  const [role, setRole] = useState('');
+  const [types, setTypes] = useState('');
   const [loading, setLoading] = useState<boolean>(true);
   const [saving, setSaving] = useState<boolean>(false);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
@@ -55,15 +52,16 @@ const ProjectSettingsApp: React.FC = () => {
       setLoading(true);
       setError(null);
       try {
-        const res = await invoke<ResolverResponse<ProjectComplianceConfig>>(
-          'getProjectSettings',
-          { projectKey },
-        );
+        const res = await invoke<ResolverResponse<ProjectComplianceConfig>>('getProjectSettings', {
+          projectKey,
+        });
         if (!active) return;
 
         if (!res.ok || !res.data) {
-          setError(res.error ?? 'Failed to load TraceGate Compliance Settings.');
+          setError(res.error ?? 'Failed to load ProofDrift Compliance Settings.');
         } else {
+          setRole(res.data.qaRoleId ?? '');
+          setTypes((res.data.protectedTypeIds ?? []).join(', '));
           setFramework(res.data.framework);
           setConfluenceSpaceKey(res.data.confluenceSpaceKey);
           setVerificationIssueType(res.data.verificationIssueType);
@@ -100,20 +98,24 @@ const ProjectSettingsApp: React.FC = () => {
     setError(null);
     setSavedNotice(null);
     try {
-      const res = await invoke<ResolverResponse<ProjectComplianceConfig>>(
-        'saveProjectSettings',
-        {
-          projectKey,
-          framework,
-          confluenceSpaceKey: confluenceSpaceKey.trim().toUpperCase(),
-          verificationIssueType: verificationIssueType.trim() || 'Task',
-          verificationLabel: verificationLabel.trim() || 'verification-test',
-          enforceSegregationOfDuties,
-        },
-      );
+      const res = await invoke<ResolverResponse<ProjectComplianceConfig>>('saveProjectSettings', {
+        projectKey,
+        framework,
+        qaRoleId: role.trim(),
+        protectedTypeIds: types
+          .split(',')
+          .map((t) => t.trim())
+          .filter(Boolean),
+        confluenceSpaceKey: confluenceSpaceKey.trim().toUpperCase(),
+        verificationIssueType: verificationIssueType.trim() || 'Task',
+        verificationLabel: verificationLabel.trim() || 'verification-test',
+        enforceSegregationOfDuties,
+      });
       if (!res.ok || !res.data) {
-        setError(res.error ?? 'Failed to save TraceGate Compliance Settings.');
+        setError(res.error ?? 'Failed to save ProofDrift Compliance Settings.');
       } else {
+        setRole(res.data.qaRoleId ?? '');
+        setTypes((res.data.protectedTypeIds ?? []).join(', '));
         setFramework(res.data.framework);
         setConfluenceSpaceKey(res.data.confluenceSpaceKey);
         setVerificationIssueType(res.data.verificationIssueType);
@@ -132,7 +134,7 @@ const ProjectSettingsApp: React.FC = () => {
     return (
       <Inline space="space.100" alignBlock="center">
         <Spinner label="Loading settings..." size="medium" />
-        <Text>Loading TraceGate Compliance Settings...</Text>
+        <Text>Loading ProofDrift Compliance Settings...</Text>
       </Inline>
     );
   }
@@ -144,11 +146,11 @@ const ProjectSettingsApp: React.FC = () => {
     <Stack space="space.200">
       <Stack space="space.075">
         <Heading as="h2" size="large">
-          TraceGate Compliance Settings
+          ProofDrift Compliance Settings
         </Heading>
         <Text color="color.text.subtlest">
-          Configure regulated change-control rules for project {projectKey}. All data remains
-          100% inside Atlassian Cloud.
+          Configure regulated change-control rules for project {projectKey}. All data remains 100% inside
+          Atlassian Cloud.
         </Text>
       </Stack>
 
@@ -167,7 +169,7 @@ const ProjectSettingsApp: React.FC = () => {
       <Stack space="space.150">
         <Stack space="space.050">
           <Text weight="semibold" size="small">
-            Compliance Framework Preset
+            Report Framework Label
           </Text>
           <Select
             options={FRAMEWORK_OPTIONS}
@@ -175,6 +177,9 @@ const ProjectSettingsApp: React.FC = () => {
             onChange={handleFrameworkChange}
             isDisabled={saving}
           />
+          <Text size="small" color="color.text.subtlest">
+            Used on reports and comments only; gate rules apply equally across labels.
+          </Text>
         </Stack>
 
         <Stack space="space.050">
@@ -205,8 +210,8 @@ const ProjectSettingsApp: React.FC = () => {
             isDisabled={saving}
           />
           <Text size="small" color="color.text.subtlest">
-            Default issue type used when creating missing verification tickets (falls back to
-            Task if unavailable).
+            Default issue type used when creating missing verification tickets (falls back to Task if
+            unavailable).
           </Text>
         </Stack>
 
@@ -224,6 +229,28 @@ const ProjectSettingsApp: React.FC = () => {
         </Stack>
 
         <Stack space="space.050">
+          <Text weight="semibold">Protected issue type IDs</Text>
+          <Textfield
+            name="typeIds"
+            placeholder="10001, 10002"
+            value={types}
+            onChange={(e) => setTypes(e.target.value)}
+          />
+          <Text>
+            Enter comma-separated IDs before attaching the ProofDrift rule to a transition. Leave verification
+            Tasks outside this list.
+          </Text>
+          <Text weight="semibold">QA project role ID for equivalence review</Text>
+          <Textfield
+            name="qaRole"
+            placeholder="Role ID"
+            value={role}
+            onChange={(e) => setRole(e.target.value)}
+          />
+          <Text>
+            Direct user role members only. Group membership does not qualify. An assignee cannot review their
+            own change.
+          </Text>
           <Checkbox
             name="enforceSegregationOfDuties"
             label="Enforce Segregation of Duties (Prevent Assignee Self-Approval)"
@@ -232,8 +259,8 @@ const ProjectSettingsApp: React.FC = () => {
             isDisabled={saving}
           />
           <Text size="small" color="color.text.subtlest">
-            Uncheck only for single-account testing/demos; self-approvals are explicitly flagged
-            in audit snapshots.
+            Uncheck only for single-account testing/demos; self-approvals are explicitly flagged in audit
+            snapshots.
           </Text>
         </Stack>
 

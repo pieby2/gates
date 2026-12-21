@@ -132,7 +132,7 @@ export const SignOffCard: React.FC<SignOffCardProps> = ({
             <SectionMessage appearance="warning" title="Segregation of Duties Enforced">
               <Text>
                 Assignee ({report.assigneeName}) cannot self-approve under Segregation of
-                Duties. Assign another QA reviewer or toggle Solo Demo Mode in TraceGate
+                Duties. Assign another QA reviewer or toggle Solo Demo Mode in ProofDrift
                 Compliance Settings.
               </Text>
             </SectionMessage>

@@ -464,7 +464,7 @@ describe('confluenceService storage HTML builder', () => {
       generatedBy: 'Priya QA',
     });
 
-    assert.ok(md.includes('# TraceGate Compliance Audit Snapshot — MED / v2.4.0-FDA'));
+    assert.ok(md.includes('# ProofDrift Compliance Audit Snapshot — MED / v2.4.0-FDA'));
     assert.ok(md.includes('| **MED-104**: Update Infusion Pump Bolus Rate Limit |'));
     assert.ok(md.includes('BLOCKED (0%)'));
   });

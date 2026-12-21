@@ -1,24 +1,23 @@
-# Codegeist 2026 submission draft
+# ProofDrift · What changed after approval?
 
-## TraceGate · What changed after approval?
+A medical device team has a signed change and a completed test. Someone reopened the test after approval and moved it back to Done. The board looks the same. Should the team still ship?
 
-A medical device team reviews a change in Jira. Every test looks complete, but one reopened after QA approved the release. TraceGate finds that transition and tells the team which test to repeat.
+ProofDrift checks the evidence behind a Jira change. It catches the reopening, identifies the affected test and blocks a configured transition until a fresh result and approval are recorded. If history is unavailable, the decision waits for verification.
 
-The issue panel records an explicit result, notes, tester and time. The release matrix shows blocked work across a Fix Version. When a test reopens, its old Pass cannot clear verification. The team must record a new Pass and obtain a fresh approval. If Jira history cannot be checked, TraceGate pauses readiness and preserves the signature for a retry.
+## How it works
 
-## Built on Forge
+Forge UI Kit handles risk, testing, sign-off and project settings. A Custom UI dashboard shows dependencies, evidence history, requirement differences and a risk heatmap. A Jira workflow validator checks protected changes when someone tries to close them. Forge storage retains evidence records and bounded Jira wording. Confluence page versions supply historical page text.
 
-Forge UI Kit provides the Jira issue panel, release matrix and project settings. Resolvers access Jira as the user. Forge KVS holds result versions, approval records and invalidations. The same evaluation powers the Jira views, Rovo actions and Confluence snapshots.
+Ask the ProofDrift Rovo agent which test reopened and when. The agent uses the same checks as the matrix. People record test results and sign approvals. A read-only simulation previews which changes a revised requirement would affect.
 
-## Best Agents draft
-
-Ask TraceGate why a release is blocked. The agent uses the same evidence checks as the release dashboard. Its issue action provides test links, stored decisions and next steps. When a test is missing, the agent can offer to create a linked task after confirmation. A reopened test calls for a retest. The agent cannot issue a Pass or QA signature.
+The demonstration uses fictional data and a simulated reviewer. The rule applies to selected issue types and configured workflow transitions. It does not intercept Jira's release button.
 
 ## Before submitting
 
-- [ ] Confirm [eligibility and rules](https://codegeist2026.devpost.com/rules), ownership, dates and applicable rights. Register by December 22, 2026 at noon Pacific.
-- [ ] Select Apps for Specialized Industries. Include Best Agents only after verifying Rovo in the judge environment.
-- [ ] Test the production distribution link as a fresh site admin. Attach the installation and configuration instructions from README.md. Verify Jira, Confluence and Rovo separately.
-- [ ] Record the working app, disclose the simulated approval and confirm rights to footage and audio. Upload the English demo publicly to YouTube and test playback while signed out.
-- [ ] Paste the actual installation and video links in Devpost. Review the description against the running build and remove any unsupported claims.
-- [ ] Submit before the deadline, targeting 8 a.m. Pacific on December 22. Save the confirmation.
+- [ ] Confirm [contest rules](https://codegeist2026.devpost.com/rules), registration, eligibility, rights and submission deadline. Consider Apps for Specialized Industries and Best Agents.
+- [ ] Test the production installer and upgrade on a clean tenant. Complete the [outstanding live checks](PROOFDRIFT_LIVE.md).
+- [ ] Include the [judge setup](../README.md) and the signed URL from the private local file `demo/ProofDrift-install.txt` in the appropriate submission fields.
+- [ ] Review the edited English demo and [captions](../demo/ProofDrift.srt). Verify footage requirements and narration rights. Upload only after approval and verify signed-out playback.
+- [ ] Add the actual video link and submit. Save the confirmation.
+
+[Privacy notice](https://github.com/pieby2/gates/blob/main/PRIVACY.md) · [Support](https://github.com/pieby2/gates/issues)
