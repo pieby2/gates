@@ -26,6 +26,7 @@ export interface RiskAssessment {
 }
 
 export interface TestResult {
+  gitReviewId?:string;
   wording?: Record<string,import("../services/wording").Wording>;
   snapshotTruncated?: boolean;
   requirements?: Record<string,string>;
@@ -85,6 +86,8 @@ export interface GateItem {
 }
 
 export interface IssueTraceabilityReport {
+  verificationTask?: boolean;
+  gitReview?:import('../reviewer').ImportedReview;
   issueKey: string;
   summary: string;
   issueType: string;

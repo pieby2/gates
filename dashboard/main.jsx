@@ -1,3 +1,4 @@
+import { Replay, Review, Inbox } from './Review';
 import React, { useState, useEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import { invoke, router, view } from '@forge/bridge';
@@ -11,7 +12,14 @@ async function call(name, data = {}) {
   if (!response?.ok) throw Error(response?.error || 'Request failed. Please retry.');
   return response.data;
 }
-const tabs = ['Dependencies', 'Evidence timeline', 'Requirement diff', 'Risk heatmap'];
+const tabs = [
+  'Dependencies',
+  'Evidence timeline',
+  'Requirement diff',
+  'Risk heatmap',
+  'Evidence review',
+  'Inbox',
+];
 const signed = (r) => (r.gates.qaSignOff.passed ? 'Signed' : r.sealInvalidated ? 'Invalidated' : 'Pending');
 function Graph({ matrix, selectRow, active }) {
   const keys = sources(matrix),
@@ -318,6 +326,10 @@ function Heat({ matrix, cell, choose }) {
 }
 
 function App() {
+  const [me, identify] = useState('');
+  useEffect(() => {
+    view.getContext().then((ctx) => identify(ctx.accountId));
+  }, []);
   const [versions, vs] = useState([]),
     [version, v] = useState(''),
     [matrix, set] = useState(null),
@@ -514,6 +526,26 @@ function App() {
                   )}
                 </div>
                 {tab === 0 && <Graph matrix={matrix} selectRow={pick} active={row.issueKey} />}
+                {tab === 0 && <Replay key={row.issueKey} row={row} />}
+                {tab === 4 && (
+                  <Review
+                    key={row.issueKey}
+                    row={row}
+                    call={call}
+                    demo={demo}
+                    refresh={() => load(false, version)}
+                  />
+                )}
+                {tab === 5 && (
+                  <Inbox
+                    matrix={matrix}
+                    account={me}
+                    choose={(k) => {
+                      pick(k);
+                      t(4);
+                    }}
+                  />
+                )}
                 {tab === 1 && <History row={row} />}
                 {tab === 2 && (
                   <Changes key={row.issueKey} row={row} demo={demo} refresh={() => load(false, version)} />

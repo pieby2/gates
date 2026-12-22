@@ -1,3 +1,4 @@
+import { reviewAction, linkedChecklist } from '../services/evidenceReviewer';
 import { Comparison, mayReview, accept } from '../services/review';
 import type { Wording } from '../services/wording';
 import { revisions } from '../services/revisions';
@@ -195,6 +196,7 @@ resolver.define('recordVerification', async (req) => {
         ].slice(0, 4)
       : [];
     await recordResult(issueKey, test.id, {
+      ...(report.gitReview ? { gitReviewId: report.gitReview.id } : {}),
       ...(outcome === 'Pass' ? { wording } : {}),
       requirements: revisions(report.gates.requirement.artifacts),
       recent,
@@ -408,4 +410,26 @@ resolver.define('compareRequirements', async (req) => {
   }
 });
 
+resolver.define('evidenceReview', async (req) => {
+  try {
+    const key = req.payload.issueKey;
+    if (
+      typeof key !== 'string' ||
+      !/^[A-Z][A-Z0-9_]*-\d+$/.test(key) ||
+      resolveProjectKey(undefined, req.context) !== key.split('-')[0] ||
+      !req.context.accountId
+    )
+      throw Error('Invalid project.');
+    return { ok: true, data: await reviewAction({ ...req.payload, issueKey: key }) };
+  } catch (e) {
+    return toErrorResponse(e);
+  }
+});
+resolver.define('linkedChecklist', async (req) => {
+  try {
+    return { ok: true, data: await linkedChecklist(resolveIssueKey(undefined, req.context)) };
+  } catch (e) {
+    return toErrorResponse(e);
+  }
+});
 export const handler = resolver.getDefinitions();

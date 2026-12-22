@@ -256,3 +256,85 @@ td button {
     min-width: 95px;
   }
 }
+
+.pdBox,
+.pdReplay {
+  padding: 14px;
+  margin: 12px 0;
+  border: 1px solid var(--ds-border, #cad6e5);
+  border-radius: 10px;
+}
+.pdEvent,
+.pdDots {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.pdEvent {
+  padding: 12px;
+  flex-wrap: wrap;
+  background: #e9f2ff;
+  color: #172b4d;
+  border-radius: 6px;
+  animation: arrive 0.26s ease-out;
+}
+.pdReplay .success {
+  background: #c4f4d5;
+}
+.pdReplay .removed {
+  background: #ffded4;
+}
+.pdDots button {
+  min-height: 12px;
+  padding: 0;
+  flex: 1;
+  border-radius: 4px;
+}
+.pdReplay input,
+.pdBox + textarea,
+details textarea {
+  width: 100%;
+  accent-color: #0c66e4;
+}
+.pdReplay input {
+  margin: 14px 0;
+  cursor: grab;
+}
+details summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+nav {
+  flex-wrap: wrap;
+}
+@keyframes arrive {
+  from {
+    opacity: 0.45;
+    transform: translateY(3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pdEvent {
+    animation: none;
+  }
+}
+
+.pdStages {
+  display: flex;
+  gap: 14px;
+  margin: 12px 0;
+}
+.pdStages span {
+  flex: 1;
+  border-radius: 6px;
+  padding: 8px;
+  text-align: center;
+  border: 1px solid #8590a2;
+}
+.pdStages .active {
+  outline: 2px solid #0c66e4;
+}
+.pdStages .active:not(.default) {
+  color: #172b4d;
+}

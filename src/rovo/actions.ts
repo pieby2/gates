@@ -139,7 +139,8 @@ export async function auditTraceabilityHandler(
     }
 
     if (issueKey) {
-      const report = await evaluateIssueTraceability(issueKey);
+      const report = await evaluateIssueTraceability(issueKey,{readOnly:true});
+      if(report.verificationTask) return {ok:true,issueKey:report.issueKey,scope:'verification task',status:report.status,instructions:'This is a test, not a change. Use the linked change in the request for its readiness. Do not calculate a score for this task.'};
       const failedGates = [
         report.gates.requirement,
         report.gates.risk,
@@ -152,6 +153,7 @@ export async function auditTraceabilityHandler(
       return {
         ok: true,
         scope: 'issue',
+ gitReview:report.gitReview,
         issueKey: report.issueKey,
         summary: report.summary,
         assigneeName: report.assigneeName,

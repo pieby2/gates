@@ -4,3 +4,10 @@ dist/
 .env
 
 demo/ProofDrift-install.txt
+
+# Isolated video project and unedited footage
+/video-production/
+/captures/
+/raw-captures/
+/demo/captures/
+/demo/raw-captures/

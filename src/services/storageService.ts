@@ -128,3 +128,5 @@ export function invalidation(id: string) {
 export async function invalidate(id: string, reason: string) {
   await kvs.set('invalid:' + id, reason);
 }
+
+export const gitReviewFor=(key:string)=>kvs.get<import('../reviewer').ImportedReview>('pd-git:'+key);

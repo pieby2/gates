@@ -2,7 +2,7 @@
 
 A verification task can reopen and return to Done after QA signs. ProofDrift checks Jira history before accepting the old result. The change needs a new Pass and fresh approval. When history is unavailable, closure waits for a retry.
 
-[Edited demo](demo/ProofDrift.mp4) · [English captions](demo/ProofDrift.srt) · [Live test report](docs/PROOFDRIFT_LIVE.md) · [Submission checklist](docs/SUBMISSION.md)
+[Demo video](https://drive.google.com/file/d/1p0YRril54z-KrQQUq1lL0WgkzMvnHh6N/view?usp=sharing) · [Developer workflow](docs/DEVELOPER_WORKFLOW.md) · [Live test report](docs/PROOFDRIFT_LIVE.md) · [Submission checklist](docs/SUBMISSION.md)
 
 ## Judge setup
 

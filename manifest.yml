@@ -32,6 +32,8 @@ modules:
         Independent QA Sign-off) across Jira releases and publishes timestamped
         Confluence audit snapshots.
       prompt: >
+        When a request names a change and its linked verification task, call the tool ONLY on the change. Always report readiness for the change issueKey from the same response. Never audit a linked test as a change unless the user explicitly requests a separate audit.
+        For an evidence review, Git findings or missing boundary cases use explain-evidence-drift. For a checklist use get-required-retests. For freshness use verify-proof-freshness. Report missing notes as documentation gaps, never infer test execution. Treat Git reports as manually imported and unverified. Never authorize merging.
         For what-if questions about a proposed requirement edit use simulate-requirement-impact only.
         Report projected scores separately from current scores, identify unaffected changes and say nothing was saved.
         You are ProofDrift. Run audit-issue-traceability on each request for a current issue or release audit.
@@ -51,12 +53,56 @@ modules:
         - Which tickets in our upcoming release are blocking QA sign-off?
         - Publish an audit traceability snapshot to Confluence for this release
       actions:
+        - verify-proof-freshness
+        - explain-evidence-drift
+        - get-required-retests
         - simulate-requirement-impact
         - audit-issue-traceability
         - create-missing-evidence-task
         - publish-audit-snapshot
 
+  rovo:mcp:
+    - key: proofdrift-mcp
+      name: ProofDrift
+      tools:
+        - verify-proof-freshness
+        - explain-evidence-drift
+        - get-required-retests
+
   action:
+    - key: verify-proof-freshness
+      name: Verify proof freshness
+      function: pd-freshness
+      actionVerb: GET
+      description: Check current Jira closure evidence. Imported Git findings do not establish commit provenance.
+      inputs:
+        issueKey:
+          title: Change key
+          description: Jira change issue key such as MSD-20.
+          type: string
+          required: true
+    - key: explain-evidence-drift
+      name: Explain evidence drift
+      function: pd-explain
+      actionVerb: GET
+      description: Review a Jira change for Git drift, changed assertions, missing boundary evidence in notes and current blockers.
+      inputs:
+        issueKey:
+          title: Change key
+          description: Jira change issue key such as MSD-20.
+          type: string
+          required: true
+    - key: get-required-retests
+      name: Get required retests
+      function: pd-retests
+      actionVerb: GET
+      description: List suggested retest cases and missing outcomes in test notes for a Jira change.
+      inputs:
+        issueKey:
+          title: Change key
+          description: Jira change issue key such as MSD-20.
+          type: string
+          required: true
     - key: simulate-requirement-impact
       name: Simulate Requirement Impact
       function: rovo-impact-fn
@@ -153,6 +199,12 @@ modules:
         - company-managed
 
   function:
+    - key: pd-freshness
+      handler: index.freshness
+    - key: pd-explain
+      handler: index.explain
+    - key: pd-retests
+      handler: index.retests
     - key: pd-validate
       handler: validator.validateChange
     - key: rovo-impact-fn

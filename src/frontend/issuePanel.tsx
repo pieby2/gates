@@ -12,14 +12,60 @@ import ForgeReconciler, {
   Text,
   useProductContext,
 } from '@forge/react';
-import {
-  CreateVerificationResult,
-  IssuePanelData,
-  ResolverResponse,
-} from '../types';
+import { CreateVerificationResult, IssuePanelData, ResolverResponse } from '../types';
 import { GateChecklist } from './components/GateChecklist';
 import { SignOffCard } from './components/SignOffCard';
 
+function LinkedPlan({ issueKey }: { issueKey: string }) {
+  const [plan, set] = useState<
+    | {
+        stale?: boolean;
+        issueKey?: string;
+        plans?: Array<{ source: string; checks: Array<{ input: number; expected: string }> }>;
+      }
+    | null
+    | undefined
+  >(undefined);
+  const [done, mark] = useState<string[]>([]);
+  useEffect(() => {
+    let current = true;
+    invoke<ResolverResponse<typeof plan>>('linkedChecklist', { issueKey })
+      .then((r) => {
+        if (current) set(r.ok ? r.data : { stale: true });
+      })
+      .catch(() => {
+        if (current) set({ stale: true });
+      });
+    return () => {
+      current = false;
+    };
+  }, [issueKey]);
+  if (plan === undefined) return <Spinner label="Loading checklist" />;
+  if (!plan)
+    return <Text>To attach a checklist, open Evidence review on the change in the release matrix.</Text>;
+  if (plan.stale || !plan.plans)
+    return <Text>Refresh the source evidence review before using a saved checklist.</Text>;
+  return (
+    <SectionMessage title={'Retest checklist for ' + plan.issueKey}>
+      <Stack space="space.100">
+        <Text>Local progress only. Record actual outcomes on the change.</Text>
+        {plan.plans.flatMap((p) =>
+          p.checks.map((c) => {
+            const id = p.source + ' / ' + c.input;
+            return (
+              <Button
+                key={id}
+                onClick={() => mark(done.includes(id) ? done.filter((v) => v !== id) : [...done, id])}
+              >
+                {(done.includes(id) ? 'Checked · ' : '') + id + ' → ' + c.expected}
+              </Button>
+            );
+          }),
+        )}
+      </Stack>
+    </SectionMessage>
+  );
+}
 const IssuePanelApp: React.FC = () => {
   const context = useProductContext();
   const issueKey = (context?.extension as { issue?: { key?: string } } | undefined)?.issue?.key;
@@ -115,7 +161,11 @@ const IssuePanelApp: React.FC = () => {
     setInfoNotice(null);
     try {
       const res = await invoke<ResolverResponse<IssuePanelData>>('recordVerification', {
-        issueKey, testKey, outcome, notes, evidenceVersion: panelData?.report.evidenceVersion,
+        issueKey,
+        testKey,
+        outcome,
+        notes,
+        evidenceVersion: panelData?.report.evidenceVersion,
       });
       if (!res.ok || !res.data) throw new Error(res.error ?? 'Could not record result.');
       setPanelData(res.data);
@@ -180,21 +230,35 @@ const IssuePanelApp: React.FC = () => {
   }
 
   const { report, config, currentUser } = panelData;
+  if (report.verificationTask) {
+    return (
+      <Stack space="space.150">
+        <Heading as="h3" size="medium">
+          Verification task · {report.issueKey}
+        </Heading>
+        <Text>Run the verification here. Record the result and review readiness on the linked change.</Text>
+        <LinkedPlan key={report.evaluatedAt} issueKey={report.issueKey} />
+        <Button onClick={() => void loadData()}>Refresh checklist</Button>
+      </Stack>
+    );
+  }
   const { readinessScore, isAuditReady, sealInvalidated } = report;
 
   return (
     <Stack space="space.200">
+      {report.gitReview && (
+        <Text>
+          Imported Git review · {report.gitReview.head.slice(0, 8)} · {report.gitReview.findings.length}{' '}
+          findings. Check the repository before recording results.
+        </Text>
+      )}
       {/* Header & Readiness Score */}
       <Stack space="space.100">
         <Inline space="space.100" alignBlock="center" spread="space-between">
           <Heading as="h3" size="medium">
             Audit Readiness: {readinessScore}%
           </Heading>
-          <Button
-            appearance="subtle"
-            isDisabled={busyAction !== null}
-            onClick={() => void loadData()}
-          >
+          <Button appearance="subtle" isDisabled={busyAction !== null} onClick={() => void loadData()}>
             Refresh
           </Button>
         </Inline>
@@ -213,15 +277,13 @@ const IssuePanelApp: React.FC = () => {
       ) : sealInvalidated ? (
         <SectionMessage appearance="error" title="QA Sign-Off Invalidated">
           <Text>
-            Linked evidence changed after QA sign-off — re-verification and fresh QA approval
-            are required.
+            Linked evidence changed after QA sign-off — re-verification and fresh QA approval are required.
           </Text>
         </SectionMessage>
       ) : isAuditReady ? (
         <SectionMessage appearance="success" title="100% Audit-Ready">
           <Text>
-            All 4 compliance gates verified. SHA-256:{' '}
-            {report.qaSignOff?.evidenceFingerprint.slice(0, 16)}...
+            All 4 compliance gates verified. SHA-256: {report.qaSignOff?.evidenceFingerprint.slice(0, 16)}...
           </Text>
         </SectionMessage>
       ) : (

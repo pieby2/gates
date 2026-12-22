@@ -1,3 +1,5 @@
+import { gitReviewFor } from './storageService';
+
 import { capture, compare, Comparison } from './review';
 import type { Wording } from './wording';
 import { contentRevision, difference, pageId, pageRevision, revisions } from './revisions';
@@ -248,7 +250,7 @@ export function evaluateIssueFromData(inputs: IssueEvaluationInputs): IssueTrace
         ...evidence,
         revisionChange: evidence?.revisionChange || difference(result.requirements, currentRevisions),
       };
-      test.decision = test.evidence.revisionChange + '. Retest against the current requirement.';
+      test.decision = test.evidence.revisionChange + '. Retest against the current evidence.';
     } else if (test.statusCategory !== 'done') {
       test.decision = 'Complete the test and record a Pass.';
     } else if (result?.outcome !== 'Pass') {
@@ -355,6 +357,10 @@ export function evaluateIssueFromData(inputs: IssueEvaluationInputs): IssueTrace
 
   return {
     issueKey: issue.key,
+    verificationTask:
+      issue.fields.labels?.some((label) =>
+        [configuredVerificationLabel, 'verification-test'].includes(label.toLowerCase()),
+      ) || VERIFICATION_ISSUE_TYPES.has((issue.fields.issuetype?.name ?? '').toLowerCase()),
     summary: issue.fields.summary,
     issueType: issue.fields.issuetype?.name ?? 'Issue',
     status: issue.fields.status?.name ?? 'Unknown',
@@ -407,10 +413,11 @@ export async function evaluateIssueTraceability(
 
   const projectKey = issue.fields.project?.key ?? normalizedKey.split('-')[0] ?? '';
 
-  const [config, riskAssessment, qaSignOff] = await Promise.all([
+  const [config, riskAssessment, qaSignOff, gitReview] = await Promise.all([
     options?.preloadedConfig ? Promise.resolve(options.preloadedConfig) : getProjectConfig(projectKey),
     getRiskAssessment(normalizedKey),
     getQaSignOff(normalizedKey),
+    gitReviewFor(normalizedKey),
   ]);
 
   const linkedKeys: string[] = [];
@@ -464,6 +471,8 @@ export async function evaluateIssueTraceability(
     if (result.outcome !== 'Pass') continue;
     const revisionKey = 'revision:' + result.id;
     item.revisionChange = await invalidation(revisionKey);
+    if (gitReview && result.gitReviewId !== gitReview.id)
+      item.revisionChange = 'Repository changed at ' + gitReview.head.slice(0, 8);
     const changed = difference(result.requirements, current);
     if (changed) {
       const changes = await compare(
@@ -513,6 +522,10 @@ export async function evaluateIssueTraceability(
     evidence,
     revoked: revoked ? 'Evidence changed. Fresh approval required.' : undefined,
   });
+  if (gitReview) {
+    report.gitReview = gitReview;
+    report.evidenceVersion += ':' + gitReview.id;
+  }
   if (report.sealInvalidated && qaSignOff?.id) {
     const at = revoked ?? report.evaluatedAt;
     if (!options?.readOnly && !revoked) await invalidate(qaSignOff.id, at);
@@ -665,7 +678,7 @@ export async function recordQaSignOffForIssue(params: {
     verificationArtifacts: report.gates.verification.artifacts,
   });
 
-  if (params.evidenceVersion !== evidenceFingerprint) {
+  if (params.evidenceVersion !== report.evidenceVersion) {
     throw new Error('Evidence changed. Refresh and review before signing.');
   }
   const prior = report.qaSignOff;

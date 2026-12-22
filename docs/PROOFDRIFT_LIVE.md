@@ -2,9 +2,19 @@
 
 [Development matrix](https://one-atlas-z1q1m.atlassian.net/jira/software/projects/MSD/apps/a289091a-31af-4158-8184-95a74530191f/78aa3b88-532d-4731-8ed0-4190678fca70) · [Change MSD-20](https://one-atlas-z1q1m.atlassian.net/browse/MSD-20) · [Test MSD-21](https://one-atlas-z1q1m.atlassian.net/browse/MSD-21)
 
-The live run used development 2.5.0 on the existing demo tenant. The final build deployed as development 2.6.0 and production 2.1.0. The complete live sequence has yet to be repeated on those versions. Forge reported production eligibility for Runs on Atlassian.
+The original live run used development 2.5.0 on the existing demo tenant. That build deployed as development 2.6.0 and production 2.1.0. The developer workflow below was tested in a subsequent development deployment. Forge reported production eligibility for Runs on Atlassian.
 
-## Observed in Jira and Rovo
+## Development follow-up · Git, replay and Rovo
+
+The [new walkthrough](../demo/ProofDrift-Studio.mp4) uses development captures, graphics based on real local Git results, an edited drag sequence with a pointer overlay and original interaction sounds. The checklist and approval are demonstrations using fictional data. [Narration script](../demo/ElevenLabs-script.txt) · [Scene timings](../demo/Voice-timing.txt) · [Effects-only edit](../demo/ProofDrift-Effects-Only.mp4)
+
+1. On local branch demo/proofdrift-local, 132922b and 5246460 both passed. Changing the implementation limit and moving the assertion from 6 to 10 caused a false positive. Restoring the missing assertion failed. Repair 19127d5 passed all three assertions in one Node test. See the [reproduction steps](DEVELOPER_WORKFLOW.md).
+2. Imported the scanner output into MSD-20. The matrix changed from GO 100% to NO-GO 50%. The inbox linked to the affected change. The reviewer identified “Accept 5” and “Reject 6” from page 295380 v4. The linked task displayed the attached plan. Both local checkboxes responded.
+3. Selected the reopening and return-to-Done events and verified that playback advanced. Imported repair 19127d5. Board drag and status menu both reverted to In Progress pending retest. Recording the repaired test restored 75%. The menu still rejected closure pending approval. The simulated signature restored 100% and the move to Done persisted after a board reload.
+4. Rovo identified both files and lines on the regression, returned both expected cases on a direct retest request and confirmed 100% for MSD-20 at 19127d5. Earlier mixed-key questions incorrectly combined the verification task's 25% with the change's findings. A follow-up guard suppresses change scores for labeled verification tasks. Retesting the same mixed-key prompt produced MSD-20 READY at 100%, limit.cjs line 1 and the expected MSD-21 inputs 5 and 6.
+5. Local checks passed 63 tests and the dashboard production build. The standalone Forge linter timed out. Deployments use Forge server validation. The Rovo tools were tested in chat. No third-party MCP client was connected.
+
+## Original development run · Jira and Rovo
 
 | Check | Observed result |
 |---|---|

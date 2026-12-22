@@ -568,6 +568,7 @@ describe('Signed evidence lifecycle with simulated Jira and storage', () => {
       issueKey:issue.key,severity:1,probability:2,level:'Low',score:2,mitigationSummary:'Boundary checks',
       assessedAt:'2026-12-14T08:00:00Z',assessedByName:'Tester',assessedByAccountId:'tester',
     }));
+    let imported=false; t.mock.method(storage,'gitReviewFor',async()=>imported?{id:'rev-1',head:'abcd1234'}:undefined);
     t.mock.method(storage,'getQaSignOff',async () => signed);
     t.mock.method(storage,'saveQaSignOff',async (v:QaSignOff) => signed = v);
     t.mock.method(storage,'latestResult',async () => result);
@@ -584,7 +585,10 @@ describe('Signed evidence lifecycle with simulated Jira and storage', () => {
     const original = firstReport.evidenceVersion;
     await sign(original);
     assert.equal((await check()).readinessScore,100);
-    history = 'unavailable';
+    imported=true;
+    const staleGit=await evaluateIssueTraceability(issue.key,{readOnly:true});
+    assert.equal(staleGit.readinessScore,50);assert.equal(staleGit.sealInvalidated,true);assert.notEqual(staleGit.evidenceVersion,original);
+    imported=false; history = 'unavailable';
     assert.equal((await check()).verificationUnavailable,true);
     assert.equal(invalid.size,0);
     history = 'clean';
